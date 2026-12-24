@@ -71,6 +71,8 @@ nav{top:env(safe-area-inset-top,0px)}
 #choices .choices{margin-top:8px}
 #choices .choice{height:150px}
 .sep{margin-top:8px;border:2px solid var(--line);border-radius:8px;padding:1px 12px;text-align:center;font-size:11px;line-height:1.4;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);background:rgba(255,255,255,.04);animation:in .8s var(--e) backwards}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,video{-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -97,6 +99,7 @@ const NOME = "Ludopatiaa";
 const CONTATTO = "https://t.me/ammonitoo";
 const DISCORD_ID = ""; // facoltativo: il tuo ID numerico Discord, per aprire direttamente il profilo
 const TIPI = ["Architetture","Lobby"];
+const MOSTRA_TIPI = false; // metti true per far ricomparire Architetture e Lobby
 const INIZIO = "2026-12-24T01:34:31Z"; // momento in cui è nato il sito: l'esperienza si conta da qui
 function durata(){ const m = Math.floor((Date.now() - new Date(INIZIO)) / 6e4);
   if (m < 1) return "Adesso";
@@ -139,8 +142,8 @@ function show(cat){
   $("gate").classList.add("off");
   const isInfo = cat === "Info";
   $("title").textContent = isInfo ? "Info" : "Le mie build";
-  $("info").hidden = !isInfo; $("grid").hidden = $("sub").hidden = $("types").hidden = isInfo;
-  $("grid").replaceChildren(...TIPI.map(t => { const s = el("section"), g = el("div","grid"); s.id = t; s.append(el("h2","",t), g);
+  $("info").hidden = !isInfo; $("grid").hidden = $("types").hidden = isInfo; $("sub").hidden = isInfo || !LAVORI.length;
+  $("grid").replaceChildren(...TIPI.map(t => { const s = el("section"), g = el("div","grid"); s.id = t; if (MOSTRA_TIPI) s.append(el("h2","",t)); s.append(g);
   g.append(...LAVORI.filter(w => w.cat === "Build" && w.tipo === t).map((w,i) => {
     const b = el("button","card work"); b.style.animationDelay = .15 + i * .09 + "s";
     b.append(cover(w), ...info(w)); b.onclick = () => open(w,b); return b;
@@ -159,7 +162,7 @@ GRUPPI.forEach(([titolo, voci]) => {
   });
   $("choices").append(g);
 });
-TIPI.forEach((t,i) => {
+if (MOSTRA_TIPI) TIPI.forEach((t,i) => {
   const b = el("button","card choice",t); b.style.animationDelay = i * .1 + "s";
   b.onclick = () => $(t).scrollIntoView({behavior:"smooth"}); $("types").append(b);
 });
@@ -199,8 +202,9 @@ addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
 // il video di sfondo scorre insieme alla pagina e ne copre tutta l'altezza
 const bg = $("bg");
 function fit(){ bg.style.height = "0px"; bg.style.height = Math.max(innerHeight, document.documentElement.scrollHeight) + "px"; }
-new ResizeObserver(fit).observe(document.querySelector("main"));
+new ResizeObserver(() => requestAnimationFrame(fit)).observe(document.querySelector("main"));
 addEventListener("resize", fit); fit();
 </script>
 </body>
 </html>
+
