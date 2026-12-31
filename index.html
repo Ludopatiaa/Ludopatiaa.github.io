@@ -147,6 +147,7 @@ const LAVORI = [
 ];
 // esempio: {cat:"Build", tipo:"Lobby", nome:"Nome", testo:"Descrizione", vendita:true, img:"media/foto.jpg", audio:""},
 /* ====================================== */
+NUMERI[0][0] = String(LAVORI.filter(w => w.cat === "Build").length); // conta da solo le build
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 let last, lastRect;
