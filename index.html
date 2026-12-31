@@ -84,7 +84,9 @@ img,video{-webkit-user-drag:none}
 .stage canvas{display:block;width:100%;aspect-ratio:1600/841;border-radius:14px;background:#222;touch-action:pan-y;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .stage canvas{cursor:zoom-in;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.stage canvas.grande{transform:scale(1.18);cursor:zoom-out;position:relative}
+.pieno{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-out}
+.pieno img{flex:none;width:100vw;height:100dvh;object-fit:contain}
+@media (orientation:portrait){.pieno img{width:100dvh;height:100vw;transform:rotate(90deg)}}
 .stage .pill,.stage .count{z-index:2}
 .stage .pill{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;padding:0;background:rgba(10,10,10,.7)}
 .stage .pill:hover{transform:scale(1.15)}
@@ -268,10 +270,19 @@ function gallery(w){
     k.speed = -(e.clientX - k.lx) / cv.clientWidth / Math.max(8, e.timeStamp - k.t) * 1000;
     k.lx = e.clientX; k.t = e.timeStamp; };
   cv.onpointerup = cv.onpointercancel = e => { const k = g.drag; if (!k) return;
-    if (e.type === "pointerup" && Math.abs(e.clientX - k.x) < 8) cv.classList.toggle("grande");
+    if (e.type === "pointerup" && Math.abs(e.clientX - k.x) < 8) schermoIntero(g.imgs[mod(Math.round(g.goal), g.imgs.length)].src);
     const fling = e.timeStamp - k.t < 90 ? k.speed : 0, a = Math.round(k.start);
     g.goal = Math.max(a-1, Math.min(a+1, Math.round(g.pos + fling * .2))); g.vel = fling; g.drag = null; };
   return wrap;
+}
+function schermoIntero(src){
+  const o = el("div","pieno"), i = new Image(), da = performance.now();
+  i.src = src; i.alt = "Foto a schermo intero"; o.append(i); document.body.append(o);
+  const chiudi = () => { o.remove(); removeEventListener("keydown", tasto, true); };
+  const tasto = e => { e.stopPropagation(); e.preventDefault(); chiudi(); };
+  addEventListener("keydown", tasto, true);
+  o.onclick = () => { if (performance.now() - da > 350) chiudi(); };
+  o.animate([{opacity:0},{opacity:1}], 180);
 }
 function paint(g){
   const W = Math.round(g.cv.clientWidth * Math.min(devicePixelRatio, 2)), H = Math.round(W * 841 / 1600), n = g.imgs.length;
